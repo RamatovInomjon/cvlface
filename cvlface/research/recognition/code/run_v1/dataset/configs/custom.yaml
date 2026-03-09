@@ -1,0 +1,8 @@
+data_root: ${oc.env:DATA_ROOT}
+rec: ''
+color_space: 'RGB'
+num_classes: 5381854
+num_image: 62281607
+
+repeated_sampling_cfg: null
+semi_sampling_cfg: null

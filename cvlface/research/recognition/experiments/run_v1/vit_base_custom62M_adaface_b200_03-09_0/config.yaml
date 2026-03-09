@@ -1,0 +1,139 @@
+trainers:
+  task: run_v1
+  prefix: vit_base_custom62M_adaface_b200
+  debug: false
+  mock_lr_run: false
+  limit_num_batch: -1
+  skip_final_eval: false
+  batch_size: 512
+  num_gpu: 1
+  precision: 32-true
+  float32_matmul_precision: high
+  gradient_acc: 1
+  seed: 2048
+  num_workers: 16
+  wandb_key: ''
+  suffix_run_name: None
+  using_wandb: false
+  wandb_entity: mckim
+  wandb_log_all: false
+  resume: ''
+  local_rank: 0
+  world_size: 1
+  total_batch_size: 512
+  warmup_step: 243286
+  total_step: 2919432
+  output_dir: /home/gpuvm/projects/CVLface/cvlface/research/recognition/experiments/run_v1/vit_base_custom62M_adaface_b200_03-09_0
+  yaml_path: /configs/default
+optims:
+  num_epoch: 24
+  optimizer: adamw
+  lr: 0.0001
+  momentum: 0.9
+  weight_decay: 0.05
+  scheduler: cosine
+  filter_bias_and_bn: true
+  warmup_epoch: 2
+  max_grad_norm: 5.0
+  lr_milestones: []
+  yaml_path: /configs/cosine_b200.yaml
+pefts:
+  name: none
+  yaml_path: /configs/none
+models:
+  input_size:
+  - 3
+  - 112
+  - 112
+  color_space: RGB
+  name: base
+  output_dim: 512
+  start_from: ''
+  freeze: false
+  mask_ratio: 0.0
+  yaml_path: /vit/configs/v1_base.yaml
+classifiers:
+  name: partial_fc
+  sample_rate: 0.1
+  start_from: ''
+  freeze: false
+  yaml_path: /configs/partial_fc_sample10.yaml
+aligners:
+  name: none
+  start_from: ''
+  freeze: false
+  yaml_path: /configs/none
+dataset:
+  data_root: ${oc.env:DATA_ROOT}
+  rec: ''
+  color_space: RGB
+  num_classes: 5381854
+  num_image: 62281607
+  repeated_sampling_cfg: null
+  semi_sampling_cfg: null
+  yaml_path: /configs/custom.yaml
+data_augs:
+  augmentation_version: gridsample
+  aug_params:
+    scale_min: 0.8
+    scale_max: 1.2
+    rot_prob: 0.2
+    max_rot: 20
+    hflip_prob: 0.5
+    extra_offset: 0.1
+    photometric_num_ops: 2
+    photometric_magnitude: 14
+    photometric_magnitude_offset: 9
+    photometric_num_magnitude_bins: 31
+    blur_magnitude: 1.0
+    blur_prob: 0.2
+    cutout_prob: 0.2
+  disable_aug_during_warmup: false
+  yaml_path: /configs/gridsample_v1.yaml
+losses:
+  margin_loss_name: adaface
+  interclass_filtering_threshold: 0
+  m: 0.4
+  h: 0.333
+  t_alpha: 0.01
+  yaml_path: /configs/adaface.yaml
+pipelines:
+  name: TrainModelClsPipeline
+  resume: ${trainers.resume}
+  eval_pipeline_name: infer_model_pipeline
+  yaml_path: /configs/train_model_cls.yaml
+evaluations:
+  data_root: ${oc.env:DATA_ROOT}
+  eval_every_n_epochs: 3
+  per_epoch_evaluations:
+    lfw:
+      path: facerec_val/lfw
+      evaluation_type: verification
+      color_space: RGB
+      batch_size: 32
+      num_workers: 4
+    agedb_30:
+      path: facerec_val/agedb_30
+      evaluation_type: verification
+      color_space: RGB
+      batch_size: 32
+      num_workers: 4
+    cfpfp:
+      path: facerec_val/cfp_fp
+      evaluation_type: verification
+      color_space: RGB
+      batch_size: 32
+      num_workers: 4
+    cplfw:
+      path: facerec_val/cplfw
+      evaluation_type: verification
+      color_space: RGB
+      batch_size: 32
+      num_workers: 4
+    calfw:
+      path: facerec_val/calfw
+      evaluation_type: verification
+      color_space: RGB
+      batch_size: 32
+      num_workers: 4
+  yaml_path: /configs/base.yaml
